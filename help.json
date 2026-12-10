@@ -1,0 +1,101 @@
+{
+  "title": "MooniVibe",
+  "children": [
+    {
+      "title": "Overview",
+      "lines": [
+        "A stereo phase shifter",
+        "with swappable circuit",
+        "parts.",
+        "",
+        "Four all-pass stages",
+        "driven by mismatched",
+        "photocells, swept by a",
+        "lamp LFO.",
+        "",
+        "Capacitors, lamps, drive",
+        "resistors and clipping",
+        "diodes can all be",
+        "substituted to change",
+        "the character."
+      ]
+    },
+    {
+      "title": "Playing",
+      "lines": [
+        "Speed sets the sweep",
+        "rate, 0.02 to 12 Hz.",
+        "",
+        "Intensity and Mix",
+        "control how deep and",
+        "how loud the effect is.",
+        "",
+        "Mode switches between",
+        "Vibrato and Chorus."
+      ]
+    },
+    {
+      "title": "The parts",
+      "children": [
+        {
+          "title": "Capacitor",
+          "lines": [
+            "Sets the all-pass",
+            "corner frequency.",
+            "",
+            "Stock 220n, Dark 100n,",
+            "Mid 47n, Bright 22n --",
+            "lower values shift",
+            "higher."
+          ]
+        },
+        {
+          "title": "Lamp",
+          "lines": [
+            "How the photocells",
+            "relate to each other.",
+            "",
+            "Matched, Stock, Wide or",
+            "Drift. Wider mismatch",
+            "gives a thicker, less",
+            "predictable sweep."
+          ]
+        },
+        {
+          "title": "Drive Res",
+          "lines": [
+            "Clean 100k, Stock 47k,",
+            "Hot 22k, Slam 10k.",
+            "",
+            "Lower values push the",
+            "lamp harder."
+          ]
+        },
+        {
+          "title": "Diodes",
+          "lines": [
+            "None, Silicon,",
+            "Germanium or LED.",
+            "",
+            "Adds clipping, and each",
+            "type clips differently."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "More",
+      "lines": [
+        "Stages switches between",
+        "four and six all-pass",
+        "stages.",
+        "",
+        "Stereo Spread offsets",
+        "the two channels, and",
+        "Cell Mismatch sets how",
+        "far the photocells",
+        "differ from each other."
+      ]
+    }
+  ]
+}

@@ -23,7 +23,7 @@ jobs:
           TARBALL="build/moonivibe-module.tar.gz"
           test -f "$TARBALL" || { echo "no tarball produced"; exit 1; }
           tar -tzf "$TARBALL"
-          for f in module.json dsp.so help.json; do
+          for f in module.json moonivibe.so help.json; do
             tar -tzf "$TARBALL" | grep -qx "moonivibe/$f" \
               || { echo "missing moonivibe/$f"; exit 1; }
           done
@@ -39,15 +39,17 @@ jobs:
 
       - name: Update release.json
         run: |
+          set -euo pipefail
           VERSION="${GITHUB_REF_NAME#v}"
+          REPO="${{ github.repository }}"
           git fetch origin main
           git checkout -f main
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          cat > release.json << JSONEOF
+          cat > release.json <<JSONEOF
           {
             "version": "${VERSION}",
-            "download_url": "[github.com](https://github.com/${{) github.repository }}/releases/download/${GITHUB_REF_NAME}/moonivibe-module.tar.gz"
+            "download_url": "https://github.com/${REPO}/releases/download/${GITHUB_REF_NAME}/moonivibe-module.tar.gz"
           }
           JSONEOF
           git add release.json

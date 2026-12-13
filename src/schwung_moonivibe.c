@@ -80,7 +80,7 @@ static int mv_match(const char *val, const mv_opt_t *opts, int count, int fallba
 }
 
 static const mv_opt_t MV_OPT_MODE[]  = { {"Vibrato",0}, {"Chorus",1} };
-static const mv_opt_t MV_OPT_CAP[]   = { {"Dark 47nF",0}, {"Stock 22nF",1}, {"Bright 10nF",2}, {"Thin 4.7nF",3} };
+static const mv_opt_t MV_OPT_CAP[]   = { {"Stock 220n",0}, {"Dark 100n",1}, {"Mid 47n",2}, {"Bright 22n",3} };
 static const mv_opt_t MV_OPT_LAMP[]  = { {"Matched",0}, {"Stock",1}, {"Wide",2}, {"Drift",3} };
 static const mv_opt_t MV_OPT_DRIVE[] = { {"Clean 100k",0}, {"Stock 47k",1}, {"Hot 22k",2}, {"Slam 10k",3} };
 static const mv_opt_t MV_OPT_DIODE[] = { {"None",0}, {"Silicon",1}, {"Germanium",2}, {"LED",3} };

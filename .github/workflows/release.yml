@@ -18,6 +18,9 @@ jobs:
       - name: Warm up Docker
         run: docker info > /dev/null && docker version
 
+      - name: Warm up Docker
+        run: docker info > /dev/null && docker version
+
       - name: Build module
         run: bash scripts/build.sh
 

@@ -4,6 +4,8 @@ A stereo phase shifter for Ableton Move, as a [Schwung](https://github.com/charl
 
 **Status: working.** Builds for the Move, installs from the module tarball, and runs on hardware. One page of eight knobs, fifteen parameters.
 
+**The manual: [PDF](docs/MooniVibe-manual.pdf)** — what it is, every control, and the part substitutions that give it its character.
+
 ---
 
 ## What it is
@@ -108,6 +110,8 @@ module.json                  the manifest
 help.json                    the on-device help text
 scripts/build.sh             cross-compile and package
 vendor/schwung/plugin_api_v1.h  Schwung's header, vendored
+docs/MooniVibe-manual.pdf    the manual
+tools/build_manual.py        rebuilds the manual
 ```
 
 ## Credits and licensing

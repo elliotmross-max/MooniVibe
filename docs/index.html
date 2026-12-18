@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MooniVibe — Instrument No. 3</title>
+<meta name="description" content="A stereo phase shifter with swappable circuit parts: four all-pass stages, mismatched photocells, and a substitution chart. Instrument No. 3 of the Moongriffin catalogue.">
+<link rel="icon" href="img/icon-panel.png">
+<style>
+  :root {
+    --void:   #0a0705;
+    --slate:  #120d08;
+    --stone:  #191209;
+    --copper: #c86a2e;
+    --amber:  #ffb347;
+    --ink:    #ece6dd;
+    --grey:   #90887c;
+    --rule:   #2a2015;
+    --serif:  'Iowan Old Style', 'Palatino Linotype', Palatino, 'Book Antiqua', Georgia, serif;
+    --sans:   -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif;
+    --mono:   ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; background: var(--void); color: var(--ink); font-family: var(--sans); font-size: 16px; line-height: 1.65; -webkit-font-smoothing: antialiased; }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 0 28px; }
+
+  .plinth { position: relative; min-height: 92vh; display: flex; align-items: flex-end; background: url('img/gear.png') center 34% / cover no-repeat, var(--void); border-bottom: 1px solid var(--rule); }
+  .plinth::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(to bottom, rgba(10,7,5,.88) 0%, rgba(10,7,5,.30) 44%, rgba(10,7,5,.97) 100%); }
+  .plinth-inner { position: relative; z-index: 2; padding: 0 28px 72px; width: 100%; max-width: 1080px; margin: 0 auto; }
+  .eyebrow { font-family: var(--mono); font-size: 11px; letter-spacing: .34em; text-transform: uppercase; color: var(--amber); display: flex; align-items: center; gap: 14px; margin-bottom: 26px; }
+  .eyebrow::after { content: ''; height: 1px; flex: 1; background: linear-gradient(to right, var(--amber), transparent); }
+  h1.wordmark { font-family: var(--serif); font-weight: 400; margin: 0; font-size: clamp(52px, 12vw, 140px); line-height: .88; color: #f6efe2; text-shadow: 0 0 60px rgba(200,106,46,.22); }
+  .subtitle { font-family: var(--serif); font-style: italic; font-size: clamp(17px, 2.4vw, 24px); color: var(--copper); margin: 22px 0 0; max-width: 34ch; }
+  .plinth-meta { display: flex; flex-wrap: wrap; gap: 10px 34px; margin-top: 40px; font-family: var(--mono); font-size: 11px; letter-spacing: .18em; text-transform: uppercase; color: var(--grey); }
+  .plinth-meta b { color: var(--ink); font-weight: 500; }
+
+  .marks { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1px; background: var(--rule); border-bottom: 1px solid var(--rule); }
+  .marks a { display: block; background: var(--void); padding: 26px 8px; text-align: center; text-decoration: none; transition: background .25s ease; }
+  .marks a:hover { background: var(--stone); }
+  .marks img { width: 52px; height: 52px; object-fit: contain; filter: invert(1) sepia(.55) saturate(3.6) hue-rotate(-14deg); opacity: .8; }
+  .marks span { display: block; font-family: var(--mono); font-size: 10px; letter-spacing: .2em; text-transform: uppercase; color: var(--grey); margin-top: 14px; }
+
+  .contents { padding: 64px 0 40px; border-bottom: 1px solid var(--rule); }
+  .contents h2 { font-family: var(--mono); font-size: 11px; letter-spacing: .3em; text-transform: uppercase; color: var(--grey); font-weight: 400; margin: 0 0 26px; }
+  .contents ol { list-style: none; margin: 0; padding: 0; counter-reset: c; }
+  .contents li { counter-increment: c; border-top: 1px solid var(--rule); }
+  .contents a { display: flex; align-items: baseline; gap: 20px; padding: 15px 0; color: var(--ink); text-decoration: none; }
+  .contents a:hover .t { color: var(--amber); }
+  .contents a::before { content: counter(c, decimal-leading-zero); font-family: var(--mono); font-size: 11px; color: var(--copper); min-width: 26px; }
+  .contents .t { font-family: var(--serif); font-size: 21px; }
+  .contents .dots { flex: 1; border-bottom: 1px dotted var(--rule); transform: translateY(-4px); }
+  .contents .pg { font-family: var(--mono); font-size: 11px; color: var(--grey); }
+
+  section.entry { padding: 76px 0; border-bottom: 1px solid var(--rule); }
+  section.entry:nth-of-type(even) { background: var(--slate); }
+  .entry-head { display: flex; align-items: baseline; gap: 18px; flex-wrap: wrap; margin-bottom: 8px; }
+  .model { font-family: var(--mono); font-size: 12px; letter-spacing: .22em; text-transform: uppercase; color: var(--amber); }
+  h2.entry-title { font-family: var(--serif); font-weight: 400; font-size: clamp(30px, 5vw, 46px); margin: 0; color: #f6efe2; }
+  .entry-claim { font-family: var(--serif); font-style: italic; color: var(--copper); font-size: 19px; margin: 6px 0 30px; }
+  .plate { display: grid; grid-template-columns: 1.1fr 1fr; gap: 46px; align-items: start; }
+  @media (max-width: 780px) { .plate { grid-template-columns: 1fr; gap: 30px; } }
+  figure { margin: 0; }
+  figure img { width: 100%; height: auto; display: block; background: #fff; border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); padding: 18px; filter: contrast(1.05); }
+  figcaption { font-family: var(--mono); font-size: 10.5px; letter-spacing: .1em; text-transform: uppercase; color: var(--grey); margin-top: 14px; display: flex; gap: 14px; }
+  figcaption b { color: var(--copper); font-weight: 500; }
+  figcaption .n { margin-left: auto; }
+  p { margin: 0 0 18px; }
+  .spec { border-top: 1px solid var(--rule); margin-top: 26px; }
+  .spec div { display: flex; gap: 20px; padding: 11px 0; border-bottom: 1px solid var(--rule); }
+  .spec dt { font-family: var(--mono); font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--grey); min-width: 132px; }
+  .spec dd { margin: 0; font-family: var(--mono); font-size: 12px; color: var(--ink); }
+
+  .chart { padding: 80px 0; background: var(--stone); }
+  .chart h2 { font-family: var(--serif); font-weight: 400; font-size: clamp(28px, 4.4vw, 40px); margin: 0 0 10px; color: #f6efe2; }
+  .chart .lede { color: var(--grey); max-width: 62ch; margin-bottom: 34px; }
+  table { width: 100%; border-collapse: collapse; font-family: var(--mono); font-size: 12px; }
+  caption { text-align: left; font-family: var(--mono); font-size: 11px; letter-spacing: .22em; text-transform: uppercase; color: var(--amber); padding: 30px 0 12px; }
+  th, td { text-align: left; padding: 11px 14px 11px 0; border-bottom: 1px solid var(--rule); vertical-align: top; }
+  th { color: var(--grey); font-weight: 500; letter-spacing: .12em; text-transform: uppercase; font-size: 10.5px; }
+  td.k { color: var(--amber); white-space: nowrap; }
+  td.v { color: var(--ink); }
+  td.p { color: var(--copper); }
+
+  .manual { padding: 80px 0; text-align: center; }
+  .manual h2 { font-family: var(--serif); font-weight: 400; font-size: clamp(28px, 4.4vw, 40px); margin: 0 0 12px; color: #f6efe2; }
+  .manual p { color: var(--grey); max-width: 56ch; margin: 0 auto 30px; }
+  .cta { display: inline-flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+  .btn { font-family: var(--mono); font-size: 11.5px; letter-spacing: .2em; text-transform: uppercase; color: var(--void); background: var(--copper); padding: 15px 26px; text-decoration: none; border: 1px solid var(--copper); }
+  .btn.ghost { background: transparent; color: var(--copper); }
+  .btn:hover { background: var(--amber); border-color: var(--amber); color: var(--void); }
+
+  footer { padding: 56px 0 76px; border-top: 1px solid var(--rule); color: var(--grey); font-family: var(--mono); font-size: 11px; letter-spacing: .1em; }
+  footer .banner { width: 100%; height: auto; border: 1px solid var(--rule); margin-bottom: 34px; }
+  footer .row { display: flex; flex-wrap: wrap; gap: 12px 30px; justify-content: space-between; }
+  a { color: inherit; }
+</style>
+</head>
+<body>
+
+<header class="plinth">
+  <div class="plinth-inner">
+    <div class="eyebrow">Instrument No. 3 &nbsp;·&nbsp; Every part swappable</div>
+    <h1 class="wordmark">MooniVibe</h1>
+    <p class="subtitle">Four all-pass stages swept by a lamp, and a substitution chart where the character lives.</p>
+    <div class="plinth-meta">
+      <span>Stages <b>4 or 6</b></span>
+      <span>Parameters <b>15</b></span>
+      <span>Slot <b>Audio FX</b></span>
+      <span>Version <b>1.0.2</b></span>
+    </div>
+  </div>
+</header>
+
+<nav class="marks">
+  <a href="#sweep"><img src="img/icon-panel.png" alt=""><span>I · The sweep</span></a>
+  <a href="#parts"><img src="img/gear.png" alt=""><span>II · The parts</span></a>
+  <a href="#chart"><img src="img/gear.png" alt=""><span>III · The chart</span></a>
+  <a href="#rigging"><img src="img/collage.png" alt=""><span>IV · Rigging</span></a>
+</nav>
+
+<div class="wrap">
+  <section class="contents">
+    <h2>Contents</h2>
+    <ol>
+      <li><a href="#sweep"><span class="t">The sweep</span><span class="dots"></span><span class="pg">p. 01</span></a></li>
+      <li><a href="#parts"><span class="t">The parts</span><span class="dots"></span><span class="pg">p. 02</span></a></li>
+      <li><a href="#chart"><span class="t">Substitution chart</span><span class="dots"></span><span class="pg">p. 03</span></a></li>
+      <li><a href="#data"><span class="t">Specification</span><span class="dots"></span><span class="pg">p. 04</span></a></li>
+      <li><a href="#rigging"><span class="t">Rigging</span><span class="dots"></span><span class="pg">p. 05</span></a></li>
+    </ol>
+  </section>
+
+  <section class="entry" id="sweep">
+    <div class="entry-head"><span class="model">MVB-01</span><h2 class="entry-title">The sweep</h2></div>
+    <p class="entry-claim">A comb of notches moves through the signal. The two channels never sit on top of each other.</p>
+    <div class="plate">
+      <figure>
+        <img src="img/gear.png" alt="Ancient-futurist studio apparatus: a patchbay, a console, a coil.">
+        <figcaption><b>Plate I</b> Four stages and the lamp pair<span class="n">fig. 1</span></figcaption>
+      </figure>
+      <div>
+        <p>Four all-pass stages whose corner frequencies are swept by a lamp-driven LFO. The sweep moves a comb of notches through the signal, and the two channels are swept by deliberately mismatched photocells, so they never sit on top of each other.</p>
+        <p><b>Six stages</b> is available for a deeper, more vocal sweep. <b>Mode</b> switches between Vibrato and Chorus. <b>Speed</b> runs from 0.02 Hz to 12 Hz, and <b>Stereo Spread</b> offsets the two channels.</p>
+        <p>The effect can be subtle at low Intensity and Mix. That is the circuit, not a fault: the notches only deepen as the swept signal combines with the dry one.</p>
+        <dl class="spec">
+          <div><dt>Stages</dt><dd>4 or 6</dd></div>
+          <div><dt>Speed</dt><dd>0.02 &hellip; 12 Hz</dd></div>
+          <div><dt>Mode</dt><dd>Vibrato · Chorus</dd></div>
+          <div><dt>Shape</dt><dd>Sine · Triangle · Soft Square</dd></div>
+        </dl>
+      </div>
+    </div>
+  </section>
+
+  <section class="entry" id="parts">
+    <div class="entry-head"><span class="model">MVB-02</span><h2 class="entry-title">The parts</h2></div>
+    <p class="entry-claim">A slow, matched, clean sweep is a gentle chorus. A fast, drifting one with germanium clipping is something else entirely.</p>
+    <div class="plate">
+      <figure>
+        <img src="img/icon-panel.png" alt="The Occult Icon Panel with its four symbol plates.">
+        <figcaption><b>Plate II</b> Four substitutions<span class="n">fig. 2</span></figcaption>
+      </figure>
+      <div>
+        <p>Every part is swappable, which is the point of the instrument.</p>
+        <p><b>Capacitor</b> sets the corner frequency. <b>Lamp</b> sets how closely the two channels track. <b>Drive Res</b> sets how hard the lamp is pushed. <b>Diodes</b> add clipping.</p>
+        <dl class="spec">
+          <div><dt>Capacitor</dt><dd>220n · 100n · 47n · 22n</dd></div>
+          <div><dt>Lamp</dt><dd>Matched · Stock · Wide · Drift</dd></div>
+          <div><dt>Drive Res</dt><dd>100k · 47k · 22k · 10k</dd></div>
+          <div><dt>Diodes</dt><dd>None · Silicon · Germanium · LED</dd></div>
+        </dl>
+      </div>
+    </div>
+  </section>
+
+  <section class="chart" id="chart">
+    <div class="wrap">
+      <h2>Substitution chart</h2>
+      <p class="lede">Four substitutions, four positions each. The combinations are where the character comes from &mdash; this is the same chart a service manual prints, and it is the whole instrument.</p>
+      <table>
+        <caption>Capacitor &mdash; corner frequency</caption>
+        <tr><th>Position</th><th>Value</th><th>Character</th></tr>
+        <tr><td class="p">1</td><td class="k">Stock 220n</td><td class="v">the reference sweep</td></tr>
+        <tr><td class="p">2</td><td class="k">Dark 100n</td><td class="v">lower corner, thicker</td></tr>
+        <tr><td class="p">3</td><td class="k">Mid 47n</td><td class="v">centred</td></tr>
+        <tr><td class="p">4</td><td class="k">Bright 22n</td><td class="v">highest corner, glassy</td></tr>
+      </table>
+      <table>
+        <caption>Lamp &mdash; channel tracking</caption>
+        <tr><th>Position</th><th>Value</th><th>Character</th></tr>
+        <tr><td class="p">1</td><td class="k">Matched</td><td class="v">the two sides together</td></tr>
+        <tr><td class="p">2</td><td class="k">Stock</td><td class="v">as shipped</td></tr>
+        <tr><td class="p">3</td><td class="k">Wide</td><td class="v">a widening gap</td></tr>
+        <tr><td class="p">4</td><td class="k">Drift</td><td class="v">the two wander apart</td></tr>
+      </table>
+      <table>
+        <caption>Drive res &mdash; how hard the lamp is pushed</caption>
+        <tr><th>Position</th><th>Value</th><th>Character</th></tr>
+        <tr><td class="p">1</td><td class="k">Clean 100k</td><td class="v">least drive</td></tr>
+        <tr><td class="p">2</td><td class="k">Stock 47k</td><td class="v">as shipped</td></tr>
+        <tr><td class="p">3</td><td class="k">Hot 22k</td><td class="v">pushed</td></tr>
+        <tr><td class="p">4</td><td class="k">Slam 10k</td><td class="v">hardest</td></tr>
+      </table>
+      <table>
+        <caption>Diodes &mdash; clipping</caption>
+        <tr><th>Position</th><th>Value</th><th>Character</th></tr>
+        <tr><td class="p">1</td><td class="k">None</td><td class="v">clean</td></tr>
+        <tr><td class="p">2</td><td class="k">Silicon</td><td class="v">harder knee</td></tr>
+        <tr><td class="p">3</td><td class="k">Germanium</td><td class="v">softer, warmer</td></tr>
+        <tr><td class="p">4</td><td class="k">LED</td><td class="v">highest threshold</td></tr>
+      </table>
+    </div>
+  </section>
+
+  <section class="chart" id="data" style="background:var(--slate)">
+    <div class="wrap">
+      <h2>Specification</h2>
+      <p class="lede">Fifteen parameters. One page of eight knobs, and the rest behind the second position.</p>
+      <table>
+        <caption>Deck A &mdash; continuous</caption>
+        <tr><th>Key</th><th>Control</th><th>Range</th></tr>
+        <tr><td class="k">speed</td><td class="v">Speed</td><td class="v">0.02 &hellip; 12 Hz</td></tr>
+        <tr><td class="k">intensity</td><td class="v">Intensity</td><td class="v">0 &hellip; 1</td></tr>
+        <tr><td class="k">mix</td><td class="v">Mix</td><td class="v">0 &hellip; 1</td></tr>
+        <tr><td class="k">output</td><td class="v">Output</td><td class="v">0 &hellip; 1</td></tr>
+        <tr><td class="k">lamp_lfo</td><td class="v">Lamp LFO</td><td class="v">0 &hellip; 8</td></tr>
+        <tr><td class="k">lamp_bias</td><td class="v">Lamp Bias</td><td class="v">0 &hellip; 1</td></tr>
+        <tr><td class="k">spread</td><td class="v">Stereo Spread</td><td class="v">0 &hellip; 1</td></tr>
+        <tr><td class="k">mismatch</td><td class="v">Cell Mismatch</td><td class="v">0 &hellip; 1</td></tr>
+      </table>
+      <table>
+        <caption>Deck B &mdash; selectors</caption>
+        <tr><th>Key</th><th>Control</th><th>Range</th></tr>
+        <tr><td class="k">mode</td><td class="v">Mode</td><td class="v">Vibrato · Chorus</td></tr>
+        <tr><td class="k">cap</td><td class="v">Capacitor</td><td class="v">4 positions</td></tr>
+        <tr><td class="k">lamp</td><td class="v">Lamp</td><td class="v">4 positions</td></tr>
+        <tr><td class="k">drive</td><td class="v">Drive Res</td><td class="v">4 positions</td></tr>
+        <tr><td class="k">diode</td><td class="v">Diodes</td><td class="v">4 positions</td></tr>
+        <tr><td class="k">stages</td><td class="v">Stages</td><td class="v">4 stages · 6 stages</td></tr>
+        <tr><td class="k">lfo_shape</td><td class="v">LFO Shape</td><td class="v">Sine · Triangle · Soft Square</td></tr>
+      </table>
+    </div>
+  </section>
+
+  <section class="manual" id="rigging">
+    <div class="wrap">
+      <h2>Rigging</h2>
+      <p>The tarball's top level is <span style="font-family:var(--mono)">moonivibe/</span>. Extract it into the folder <b>above</b> the module folder, not into the module folder itself.</p>
+      <div class="cta">
+        <a class="btn" href="MooniVibe-manual.pdf">The manual</a>
+        <a class="btn ghost" href="https://github.com/elliotmross-max/MooniVibe">Source</a>
+      </div>
+    </div>
+  </section>
+</div>
+
+<footer>
+  <div class="wrap">
+    <img class="banner" src="img/collage.png" alt="Moongriffin — cosmic Egypt and Jamaica.">
+    <div class="row">
+      <span>Moongriffin &nbsp;·&nbsp; Instrument No. 3 &nbsp;·&nbsp; MooniVibe v1.0.2</span>
+      <span>MIT &nbsp;·&nbsp; Schwung audio FX for Ableton Move</span>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>

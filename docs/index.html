@@ -6,29 +6,31 @@
 <title>MooniVibe — Moongriffin</title>
 <meta name="description" content="A stereo phase shifter for Ableton Move: four all-pass stages swept by a lamp, with swappable capacitors, lamps, drive resistors and diodes.">
 <style>
-  :root{--bg:#0a0705;--panel:#141009;--copper:#d4753a;--amber:#ffc247;
-        --ink:#f0eae0;--dim:#ab9f8f;--rule:#33261a;
-        --serif:'Iowan Old Style',Palatino,Georgia,serif;
+  :root{--bg:#0a0705;--copper:#e08a4a;--amber:#ffd166;
+        --ink:#f6f1e8;--dim:#c8bcae;--rule:#3d2f22;
+        --serif:'Iowan Old Style','Palatino Linotype',Palatino,Georgia,serif;
         --sans:-apple-system,BlinkMacSystemFont,'Helvetica Neue',Arial,sans-serif;
         --mono:ui-monospace,'SF Mono',Menlo,Consolas,monospace}
   *{box-sizing:border-box}
-  body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 var(--sans);-webkit-font-smoothing:antialiased}
-  .wrap{max-width:900px;margin:0 auto;padding:0 26px 60px}
-  header{padding:44px 0 18px;border-bottom:2px solid var(--copper)}
-  .id{font:10px var(--mono);letter-spacing:.26em;text-transform:uppercase;color:var(--copper)}
-  h1{font-family:var(--serif);font-weight:400;margin:10px 0 0;font-size:clamp(42px,9vw,96px);line-height:.9;color:#fbf6ec}
-  .sub{font:12px var(--mono);letter-spacing:.2em;text-transform:uppercase;color:var(--amber);margin:12px 0 0}
-  .lede{font-family:var(--serif);font-style:italic;font-size:19px;margin:16px 0 0;max-width:50ch}
-  h2{font:11px var(--mono);letter-spacing:.3em;text-transform:uppercase;color:var(--amber);margin:26px 0 8px;padding-bottom:5px;border-bottom:1px solid var(--rule)}
-  p{margin:0 0 10px}
-  .two{display:grid;grid-template-columns:1fr 1fr;gap:0 2.6rem}
-  @media(max-width:760px){.two{grid-template-columns:1fr}}
-  table{width:100%;border-collapse:collapse;font:11.5px var(--mono);margin:0 0 12px}
-  th,td{text-align:left;padding:5px 10px 5px 0;border-bottom:1px solid var(--rule);vertical-align:top}
-  th{color:var(--dim);font-weight:500;letter-spacing:.1em;text-transform:uppercase;font-size:10px}
-  td.k{color:var(--amber);white-space:nowrap}
-  code{font:11.5px var(--mono);color:var(--amber)}
-  footer{margin-top:26px;padding-top:18px;border-top:2px solid var(--copper);color:var(--dim);font:11px var(--mono);letter-spacing:.1em}
+  body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.7 var(--sans);-webkit-font-smoothing:antialiased}
+  .wrap{max-width:940px;margin:0 auto;padding:0 26px 64px}
+  header{padding:40px 0 20px;border-bottom:2px solid var(--copper)}
+  .id{font:12px var(--mono);letter-spacing:.2em;text-transform:uppercase;color:var(--copper)}
+  h1{font-family:var(--serif);font-weight:400;margin:12px 0 0;font-size:clamp(40px,8.4vw,92px);line-height:.92;color:#fffaef}
+  .sub{font:15px var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--amber);margin:14px 0 0}
+  .lede{font-family:var(--serif);font-style:italic;font-size:23px;line-height:1.45;margin:18px 0 0;max-width:50ch;color:#fffaef}
+  .facts{display:flex;flex-wrap:wrap;gap:10px 34px;margin:20px 0 0;font:15px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--dim)}
+  .facts b{color:var(--ink);font-weight:600}
+  h2{font:15px var(--mono);letter-spacing:.22em;text-transform:uppercase;color:var(--amber);margin:34px 0 10px;padding-bottom:7px;border-bottom:1px solid var(--rule)}
+  p{margin:0 0 14px}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:0 3rem}
+  @media(max-width:800px){.two{grid-template-columns:1fr}}
+  table{width:100%;border-collapse:collapse;font:16px/1.6 var(--mono);margin:0 0 18px}
+  th,td{text-align:left;padding:9px 14px 9px 0;border-bottom:1px solid var(--rule);vertical-align:top}
+  th{color:var(--dim);font-weight:600;letter-spacing:.1em;text-transform:uppercase;font-size:14px}
+  td.k{color:var(--amber);white-space:nowrap;font-weight:600}
+  code{font:16px var(--mono);color:var(--amber)}
+  footer{margin-top:34px;padding:22px 0 44px;border-top:2px solid var(--copper);color:var(--dim);font:15px var(--mono);letter-spacing:.08em}
 </style>
 </head>
 <body>
@@ -38,6 +40,7 @@
   <h1>MooniVibe</h1>
   <div class="sub">MVB · v1.0.2 · Audio FX</div>
   <p class="lede">Four all-pass stages swept by a lamp, and a substitution chart where the character lives.</p>
+  <div class="facts"><span>Stages <b>4 or 6</b></span><span>Parameters <b>15</b></span></div>
 </header>
 
 <div class="two">
@@ -51,9 +54,9 @@
     <h2>The page</h2>
     <table>
       <tr><th>Knob</th><th>What it does</th></tr>
-      <tr><td class="k">Speed</td><td>sweep rate, 0.02–12 Hz</td></tr>
+      <tr><td class="k">Speed</td><td>sweep rate, 0.02 to 12 Hz</td></tr>
       <tr><td class="k">Intensity</td><td>sweep depth</td></tr>
-      <tr><td class="k">Mix</td><td>dry / wet</td></tr>
+      <tr><td class="k">Mix</td><td>dry and wet balance</td></tr>
       <tr><td class="k">Output</td><td>level</td></tr>
       <tr><td class="k">Lamp LFO</td><td>second LFO rate</td></tr>
       <tr><td class="k">Lamp Bias</td><td>where the sweep rests</td></tr>
@@ -65,40 +68,24 @@
 </div>
 
 <h2>Substitution chart</h2>
-<div class="two">
-  <table>
-    <tr><th>Capacitor</th><th>Character</th></tr>
-    <tr><td class="k">Stock 220n</td><td>the reference sweep</td></tr>
-    <tr><td class="k">Dark 100n</td><td>lower corner, thicker</td></tr>
-    <tr><td class="k">Mid 47n</td><td>centred</td></tr>
-    <tr><td class="k">Bright 22n</td><td>highest, glassy</td></tr>
-  </table>
-  <table>
-    <tr><th>Lamp</th><th>Character</th></tr>
-    <tr><td class="k">Matched</td><td>the two sides together</td></tr>
-    <tr><td class="k">Stock</td><td>as shipped</td></tr>
-    <tr><td class="k">Wide</td><td>a widening gap</td></tr>
-    <tr><td class="k">Drift</td><td>the two wander apart</td></tr>
-  </table>
-  <table>
-    <tr><th>Drive Res</th><th>Character</th></tr>
-    <tr><td class="k">Clean 100k</td><td>least drive</td></tr>
-    <tr><td class="k">Stock 47k</td><td>as shipped</td></tr>
-    <tr><td class="k">Hot 22k</td><td>pushed</td></tr>
-    <tr><td class="k">Slam 10k</td><td>hardest</td></tr>
-  </table>
-  <table>
-    <tr><th>Diodes</th><th>Character</th></tr>
-    <tr><td class="k">None</td><td>clean</td></tr>
-    <tr><td class="k">Silicon</td><td>harder knee</td></tr>
-    <tr><td class="k">Germanium</td><td>softer, warmer</td></tr>
-    <tr><td class="k">LED</td><td>highest threshold</td></tr>
-  </table>
-</div>
+<table>
+  <tr><th>Capacitor</th><th>Character</th><th>Lamp</th><th>Character</th></tr>
+  <tr><td class="k">Stock 220n</td><td>the reference sweep</td><td class="k">Matched</td><td>the two sides together</td></tr>
+  <tr><td class="k">Dark 100n</td><td>lower corner, thicker</td><td class="k">Stock</td><td>as shipped</td></tr>
+  <tr><td class="k">Mid 47n</td><td>centred</td><td class="k">Wide</td><td>a widening gap</td></tr>
+  <tr><td class="k">Bright 22n</td><td>highest, glassy</td><td class="k">Drift</td><td>the two wander apart</td></tr>
+</table>
+<table>
+  <tr><th>Drive Res</th><th>Character</th><th>Diodes</th><th>Character</th></tr>
+  <tr><td class="k">Clean 100k</td><td>least drive</td><td class="k">None</td><td>clean</td></tr>
+  <tr><td class="k">Stock 47k</td><td>as shipped</td><td class="k">Silicon</td><td>harder knee</td></tr>
+  <tr><td class="k">Hot 22k</td><td>pushed</td><td class="k">Germanium</td><td>softer, warmer</td></tr>
+  <tr><td class="k">Slam 10k</td><td>hardest</td><td class="k">LED</td><td>highest threshold</td></tr>
+</table>
 
 <h2>Install</h2>
-<p>Unpack the tarball into the folder above the module folder — into <code>modules/audio_fx/</code>, not into the module itself. Its top level is <code>moonivibe/</code>.</p>
-<p><code>scp moonivibe-module.tar.gz ableton@move.local:/data/UserData/</code> then unpack into <code>/data/UserData/schwung/modules/audio_fx/</code>, reboot, and add it to a Signal Chain slot.</p>
+<p>Unpack the tarball into the folder <i>above</i> the module folder — into <code>modules/audio_fx/</code>, not into the module itself. Its top level is <code>moonivibe/</code>.</p>
+<p><code>scp moonivibe-module.tar.gz ableton@move.local:/data/UserData/</code> then unpack into <code>/data/UserData/schwung/modules/audio_fx/</code>, reboot, and add MooniVibe to a Signal Chain slot.</p>
 
 <footer>MooniVibe · stereo phase shifter · Moongriffin · v1.0.2</footer>
 </div>

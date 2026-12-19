@@ -3,171 +3,104 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>MooniVibe — Instrument No. 3</title>
-<meta name="description" content="A stereo phase shifter with swappable circuit parts: four all-pass stages, mismatched photocells, and a substitution chart. Instrument No. 3 of the Moongriffin catalogue.">
-<link rel="icon" href="img/icon-panel.png">
+<title>MooniVibe — Moongriffin</title>
+<meta name="description" content="A stereo phase shifter for Ableton Move: four all-pass stages swept by a lamp, with swappable capacitors, lamps, drive resistors and diodes.">
 <style>
-  :root{--void:#0a0705;--slate:#120d08;--stone:#191209;--copper:#c86a2e;--amber:#ffb347;
-    --ink:#ece6dd;--grey:#a89f92;--rule:#332517;
-    --serif:'Iowan Old Style','Palatino Linotype',Palatino,'Book Antiqua',Georgia,serif;
-    --sans:-apple-system,BlinkMacSystemFont,'Helvetica Neue',Arial,sans-serif;
-    --mono:ui-monospace,'SF Mono',Menlo,Consolas,monospace;}
-  *{box-sizing:border-box}html{scroll-behavior:smooth}
-  body{margin:0;background:var(--void);color:var(--ink);font:16px/1.6 var(--sans);-webkit-font-smoothing:antialiased}
-  .wrap{max-width:1040px;margin:0 auto;padding:0 28px}
-  .masthead{padding:52px 0 26px;border-bottom:2px solid var(--ink)}
-  .mast-top{display:flex;align-items:flex-start;justify-content:space-between;gap:30px;flex-wrap:wrap}
-  .mast-left{flex:1 1 20rem}
-  .mast-right{flex:0 1 22rem;font:11px/1.9 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--grey)}
-  .mast-right b{color:var(--ink);font-weight:500}
-  .badge{display:inline-block;font:10px var(--mono);letter-spacing:.24em;text-transform:uppercase;color:var(--void);background:var(--copper);padding:3px 8px;margin-bottom:14px}
-  h1.wordmark{font-family:var(--serif);font-weight:400;margin:0;font-size:clamp(44px,10vw,124px);line-height:.88;letter-spacing:-.01em;color:#f7f0e4}
-  .model-line{font:12px var(--mono);letter-spacing:.22em;text-transform:uppercase;color:var(--amber);margin:14px 0 0}
-  .lede{font-family:var(--serif);font-style:italic;font-size:clamp(17px,2vw,21px);margin:20px 0 0;max-width:54ch}
-  .panel{padding:26px 0 18px;border-bottom:1px solid var(--rule)}
-  .deck-head{display:flex;align-items:baseline;justify-content:space-between;gap:18px;margin-bottom:12px}
-  .deck-name{font:11px var(--mono);letter-spacing:.28em;text-transform:uppercase;color:var(--amber)}
-  .deck-role{font:10.5px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--grey)}
-  .row{display:grid;grid-template-columns:repeat(8,1fr);gap:10px;background:var(--stone);padding:16px 14px;border:1px solid var(--rule)}
-  @media(max-width:760px){.row{grid-template-columns:repeat(4,1fr)}}
-  .cell{text-align:center}
-  .ring{width:100%;aspect-ratio:1/1;border-radius:50%;border:2px solid var(--rule);margin:0 auto 7px}
-  .cell.w .ring{border-color:#ece6dd}.cell.a .ring{border-color:var(--amber)}
-  .cell .n{font:9px var(--mono);letter-spacing:.16em;color:var(--grey);display:block}
-  .cell .k{font-size:10.5px;color:var(--ink);display:block;margin-top:1px;line-height:1.2}
-  .body-grid{padding:26px 0 0}
-  .cols{columns:2;column-gap:3.4rem}@media(max-width:820px){.cols{columns:1}}
-  p{margin:0 0 12px}
-  h2.sect{font:11px var(--mono);letter-spacing:.3em;text-transform:uppercase;color:var(--amber);margin:26px 0 10px;padding-bottom:6px;border-bottom:1px solid var(--rule)}
-  table{width:100%;border-collapse:collapse;font:11.5px var(--mono);break-inside:avoid}
-  caption{text-align:left;font:10.5px var(--mono);letter-spacing:.2em;text-transform:uppercase;color:var(--grey);padding:12px 0 6px}
-  th,td{text-align:left;padding:6px 10px 6px 0;border-bottom:1px solid var(--rule);vertical-align:top}
-  th{color:var(--grey);font-weight:500;letter-spacing:.1em;text-transform:uppercase;font-size:10px}
-  td.k{color:var(--amber);white-space:nowrap}td.v{color:var(--ink)}
-  .spec-list{border-top:1px solid var(--rule);margin-top:18px}
-  .spec-list div{display:flex;gap:18px;padding:8px 0;border-bottom:1px solid var(--rule)}
-  .spec-list dt{font:10.5px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--grey);min-width:118px}
-  .spec-list dd{margin:0;font:11.5px var(--mono)}
-  .manual{padding:34px 0 10px;border-top:1px solid var(--rule);margin-top:30px;text-align:center}
-  .cta{display:inline-flex;gap:10px;flex-wrap:wrap;justify-content:center}
-  .btn{font:11px var(--mono);letter-spacing:.2em;text-transform:uppercase;color:var(--void);background:var(--amber);padding:12px 22px;text-decoration:none;border:1px solid var(--amber)}
-  .btn.ghost{background:transparent;color:var(--amber)}.btn:hover{background:var(--copper);border-color:var(--copper);color:#fff}
-  footer{margin-top:30px;padding:22px 0 40px;border-top:2px solid var(--ink);color:var(--grey);font:11px var(--mono);letter-spacing:.1em}
-  footer .row2{display:flex;flex-wrap:wrap;gap:10px 30px;justify-content:space-between}
-  a{color:inherit}
+  :root{--bg:#0a0705;--panel:#141009;--copper:#d4753a;--amber:#ffc247;
+        --ink:#f0eae0;--dim:#ab9f8f;--rule:#33261a;
+        --serif:'Iowan Old Style',Palatino,Georgia,serif;
+        --sans:-apple-system,BlinkMacSystemFont,'Helvetica Neue',Arial,sans-serif;
+        --mono:ui-monospace,'SF Mono',Menlo,Consolas,monospace}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 var(--sans);-webkit-font-smoothing:antialiased}
+  .wrap{max-width:900px;margin:0 auto;padding:0 26px 60px}
+  header{padding:44px 0 18px;border-bottom:2px solid var(--copper)}
+  .id{font:10px var(--mono);letter-spacing:.26em;text-transform:uppercase;color:var(--copper)}
+  h1{font-family:var(--serif);font-weight:400;margin:10px 0 0;font-size:clamp(42px,9vw,96px);line-height:.9;color:#fbf6ec}
+  .sub{font:12px var(--mono);letter-spacing:.2em;text-transform:uppercase;color:var(--amber);margin:12px 0 0}
+  .lede{font-family:var(--serif);font-style:italic;font-size:19px;margin:16px 0 0;max-width:50ch}
+  h2{font:11px var(--mono);letter-spacing:.3em;text-transform:uppercase;color:var(--amber);margin:26px 0 8px;padding-bottom:5px;border-bottom:1px solid var(--rule)}
+  p{margin:0 0 10px}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:0 2.6rem}
+  @media(max-width:760px){.two{grid-template-columns:1fr}}
+  table{width:100%;border-collapse:collapse;font:11.5px var(--mono);margin:0 0 12px}
+  th,td{text-align:left;padding:5px 10px 5px 0;border-bottom:1px solid var(--rule);vertical-align:top}
+  th{color:var(--dim);font-weight:500;letter-spacing:.1em;text-transform:uppercase;font-size:10px}
+  td.k{color:var(--amber);white-space:nowrap}
+  code{font:11.5px var(--mono);color:var(--amber)}
+  footer{margin-top:26px;padding-top:18px;border-top:2px solid var(--copper);color:var(--dim);font:11px var(--mono);letter-spacing:.1em}
 </style>
 </head>
 <body>
 <div class="wrap">
-  <header class="masthead">
-    <div class="mast-top">
-      <div class="mast-left">
-        <span class="badge">Instrument No. 3</span>
-        <h1 class="wordmark">MooniVibe</h1>
-        <p class="model-line">MVB &nbsp;·&nbsp; v1.0.2 &nbsp;·&nbsp; Moongriffin</p>
-      </div>
-      <div class="mast-right">
-        Stages <b>4 or 6</b><br>Parameters <b>15</b><br>Knob row <b>8</b><br>Slot <b>Audio FX</b>
-      </div>
-    </div>
-    <p class="lede">Four all-pass stages swept by a lamp, and a substitution chart where the character lives.</p>
-  </header>
+<header>
+  <div class="id">Instrument No. 3 · Moongriffin</div>
+  <h1>MooniVibe</h1>
+  <div class="sub">MVB · v1.0.2 · Audio FX</div>
+  <p class="lede">Four all-pass stages swept by a lamp, and a substitution chart where the character lives.</p>
+</header>
 
-  <section class="panel">
-    <div class="deck-head"><span class="deck-name">Page 1 · Root</span><span class="deck-role">the eight you play from</span></div>
-    <div class="row">
-      <div class="cell w"><div class="ring"></div><span class="n">K1</span><span class="k">Speed</span></div>
-      <div class="cell w"><div class="ring"></div><span class="n">K2</span><span class="k">Intensity</span></div>
-      <div class="cell w"><div class="ring"></div><span class="n">K3</span><span class="k">Mix</span></div>
-      <div class="cell w"><div class="ring"></div><span class="n">K4</span><span class="k">Output</span></div>
-      <div class="cell a"><div class="ring"></div><span class="n">K5</span><span class="k">Lamp LFO</span></div>
-      <div class="cell a"><div class="ring"></div><span class="n">K6</span><span class="k">Lamp Bias</span></div>
-      <div class="cell a"><div class="ring"></div><span class="n">K7</span><span class="k">Capacitor</span></div>
-      <div class="cell a"><div class="ring"></div><span class="n">K8</span><span class="k">Lamp</span></div>
-    </div>
-  </section>
-
-  <div class="body-grid">
-    <h2 class="sect">What it is</h2>
-    <div class="cols">
-      <p>Four all-pass stages whose corner frequencies are swept by a lamp-driven LFO. The sweep moves a comb of notches through the signal, and the two channels are swept by deliberately mismatched photocells, so they never sit on top of each other.</p>
-      <p><b>Six stages</b> is available for a deeper, more vocal sweep. <b>Mode</b> switches between Vibrato and Chorus, and <b>Stereo Spread</b> offsets the two channels. <b>Speed</b> runs from 0.02 Hz to 12 Hz.</p>
-      <p>The effect can be subtle at low Intensity and Mix. That is the circuit, not a fault: the notches only deepen as the swept signal combines with the dry one.</p>
-    </div>
-
-    <h2 class="sect">The substitution chart</h2>
-    <div class="cols">
-      <p>Every part is swappable, which is the point of the instrument. A slow, matched, clean sweep is a gentle chorus; a fast, drifting one with germanium clipping is something else entirely.</p>
-      <table>
-        <caption>Capacitor — corner frequency</caption>
-        <tr><th>Position</th><th>Value</th><th>Character</th></tr>
-        <tr><td class="k">1</td><td class="v">Stock 220n</td><td class="v">the reference sweep</td></tr>
-        <tr><td class="k">2</td><td class="v">Dark 100n</td><td class="v">lower corner, thicker</td></tr>
-        <tr><td class="k">3</td><td class="v">Mid 47n</td><td class="v">centred</td></tr>
-        <tr><td class="k">4</td><td class="v">Bright 22n</td><td class="v">highest corner, glassy</td></tr>
-      </table>
-      <table>
-        <caption>Lamp — channel tracking</caption>
-        <tr><th>Position</th><th>Value</th><th>Character</th></tr>
-        <tr><td class="k">1</td><td class="v">Matched</td><td class="v">the two sides together</td></tr>
-        <tr><td class="k">2</td><td class="v">Stock</td><td class="v">as shipped</td></tr>
-        <tr><td class="k">3</td><td class="v">Wide</td><td class="v">a widening gap</td></tr>
-        <tr><td class="k">4</td><td class="v">Drift</td><td class="v">the two wander apart</td></tr>
-      </table>
-      <table>
-        <caption>Drive Res — how hard the lamp is pushed</caption>
-        <tr><th>Position</th><th>Value</th><th>Character</th></tr>
-        <tr><td class="k">1</td><td class="v">Clean 100k</td><td class="v">least drive</td></tr>
-        <tr><td class="k">2</td><td class="v">Stock 47k</td><td class="v">as shipped</td></tr>
-        <tr><td class="k">3</td><td class="v">Hot 22k</td><td class="v">pushed</td></tr>
-        <tr><td class="k">4</td><td class="v">Slam 10k</td><td class="v">hardest</td></tr>
-      </table>
-      <table>
-        <caption>Diodes — clipping</caption>
-        <tr><th>Position</th><th>Value</th><th>Character</th></tr>
-        <tr><td class="k">1</td><td class="v">None</td><td class="v">clean</td></tr>
-        <tr><td class="k">2</td><td class="v">Silicon</td><td class="v">harder knee</td></tr>
-        <tr><td class="k">3</td><td class="v">Germanium</td><td class="v">softer, warmer</td></tr>
-        <tr><td class="k">4</td><td class="v">LED</td><td class="v">highest threshold</td></tr>
-      </table>
-    </div>
-
-    <h2 class="sect">The controls</h2>
-    <div class="cols">
-      <p>The knob row holds eight; the six you play with live there and the circuit selectors are reachable through the parameter menu.</p>
-      <dl class="spec-list">
-        <div><dt>Speed</dt><dd>0.02 … 12 Hz</dd></div>
-        <div><dt>Intensity, Mix, Output</dt><dd>0 … 1</dd></div>
-        <div><dt>Lamp LFO</dt><dd>0 &hellip; 8</dd></div>
-        <div><dt>Lamp Bias</dt><dd>0 … 1</dd></div>
-        <div><dt>Mode</dt><dd>Vibrato · Chorus</dd></div>
-        <div><dt>Stages</dt><dd>4 stages · 6 stages</dd></div>
-        <div><dt>LFO Shape</dt><dd>Sine · Triangle · Soft Square</dd></div>
-        <div><dt>Stereo Spread, Cell Mismatch</dt><dd>0 … 1</dd></div>
-      </dl>
-    </div>
-
-    <h2 class="sect">Rigging</h2>
-    <div class="cols">
-      <p>The tarball&rsquo;s top level is <b>moonivibe/</b>, and it carries the binary, the manifest and the help file. Extract it into the folder <i>above</i> the module folder, not into the module folder itself.</p>
-      <table>
-        <caption>Install</caption>
-        <tr><th>Step</th><th>Command</th></tr>
-        <tr><td class="k">copy</td><td class="v">scp moonivibe-module.tar.gz ableton@move.local:/data/UserData/</td></tr>
-        <tr><td class="k">extract</td><td class="v">tar -xzf … -C /data/UserData/schwung/modules/audio_fx/</td></tr>
-        <tr><td class="k">then</td><td class="v">reboot, and add MooniVibe to a Signal Chain slot</td></tr>
-      </table>
-    </div>
+<div class="two">
+  <div>
+    <h2>What it is</h2>
+    <p>Four all-pass stages whose corner frequencies are swept by a lamp-driven LFO. The sweep moves a comb of notches through the signal.</p>
+    <p>The two channels are swept by deliberately mismatched photocells, so they never sit on top of each other. Six stages is available for a deeper, more vocal sweep.</p>
+    <p>It can be subtle at low Intensity and Mix. That is the circuit, not a fault — the notches only deepen as the swept signal combines with the dry one.</p>
   </div>
+  <div>
+    <h2>The page</h2>
+    <table>
+      <tr><th>Knob</th><th>What it does</th></tr>
+      <tr><td class="k">Speed</td><td>sweep rate, 0.02–12 Hz</td></tr>
+      <tr><td class="k">Intensity</td><td>sweep depth</td></tr>
+      <tr><td class="k">Mix</td><td>dry / wet</td></tr>
+      <tr><td class="k">Output</td><td>level</td></tr>
+      <tr><td class="k">Lamp LFO</td><td>second LFO rate</td></tr>
+      <tr><td class="k">Lamp Bias</td><td>where the sweep rests</td></tr>
+      <tr><td class="k">Capacitor</td><td>corner frequency</td></tr>
+      <tr><td class="k">Lamp</td><td>channel tracking</td></tr>
+    </table>
+    <p>Mode, Drive Res, Diodes, Stages, LFO Shape, Stereo Spread and Cell Mismatch sit behind the parameter menu.</p>
+  </div>
+</div>
 
-  <section class="manual">
-    <div class="cta">
-      <a class="btn" href="MooniVibe-manual.pdf">Read the manual</a>
-      <a class="btn ghost" href="https://github.com/elliotmross-max/MooniVibe/releases/latest">Latest release</a>
-    </div>
-  </section>
+<h2>Substitution chart</h2>
+<div class="two">
+  <table>
+    <tr><th>Capacitor</th><th>Character</th></tr>
+    <tr><td class="k">Stock 220n</td><td>the reference sweep</td></tr>
+    <tr><td class="k">Dark 100n</td><td>lower corner, thicker</td></tr>
+    <tr><td class="k">Mid 47n</td><td>centred</td></tr>
+    <tr><td class="k">Bright 22n</td><td>highest, glassy</td></tr>
+  </table>
+  <table>
+    <tr><th>Lamp</th><th>Character</th></tr>
+    <tr><td class="k">Matched</td><td>the two sides together</td></tr>
+    <tr><td class="k">Stock</td><td>as shipped</td></tr>
+    <tr><td class="k">Wide</td><td>a widening gap</td></tr>
+    <tr><td class="k">Drift</td><td>the two wander apart</td></tr>
+  </table>
+  <table>
+    <tr><th>Drive Res</th><th>Character</th></tr>
+    <tr><td class="k">Clean 100k</td><td>least drive</td></tr>
+    <tr><td class="k">Stock 47k</td><td>as shipped</td></tr>
+    <tr><td class="k">Hot 22k</td><td>pushed</td></tr>
+    <tr><td class="k">Slam 10k</td><td>hardest</td></tr>
+  </table>
+  <table>
+    <tr><th>Diodes</th><th>Character</th></tr>
+    <tr><td class="k">None</td><td>clean</td></tr>
+    <tr><td class="k">Silicon</td><td>harder knee</td></tr>
+    <tr><td class="k">Germanium</td><td>softer, warmer</td></tr>
+    <tr><td class="k">LED</td><td>highest threshold</td></tr>
+  </table>
+</div>
 
-  <footer><div class="row2"><span>MooniVibe · stereo phase shifter</span><span>Moongriffin · MVB · v1.0.2</span></div></footer>
+<h2>Install</h2>
+<p>Unpack the tarball into the folder above the module folder — into <code>modules/audio_fx/</code>, not into the module itself. Its top level is <code>moonivibe/</code>.</p>
+<p><code>scp moonivibe-module.tar.gz ableton@move.local:/data/UserData/</code> then unpack into <code>/data/UserData/schwung/modules/audio_fx/</code>, reboot, and add it to a Signal Chain slot.</p>
+
+<footer>MooniVibe · stereo phase shifter · Moongriffin · v1.0.2</footer>
 </div>
 </body>
 </html>

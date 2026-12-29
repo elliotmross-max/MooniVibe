@@ -44,11 +44,12 @@ docker run --rm -v "$PWD":/w -w /w "$IMAGE" bash -lc '
 echo "built build/pack/"
 ls -la build/pack/
 
-# Package: moonivibe/{moonivibe.so, module.json, help.json}
+# Package: moonivibe/{moonivibe.so, module.json, help.json, and the web panel}
 rm -rf build/stage build/moonivibe-module.tar.gz
 mkdir -p build/stage/moonivibe
 cp build/pack/moonivibe.so build/pack/module.json build/stage/moonivibe/
-cp help.json build/stage/moonivibe/
+cp help.json web_ui.html remote-ui.css remote-ui.js remote-ui-schema.json \
+   build/stage/moonivibe/
 COPYFILE_DISABLE=1 tar -czf build/moonivibe-module.tar.gz -C build/stage moonivibe
 echo
 echo "packaged:"

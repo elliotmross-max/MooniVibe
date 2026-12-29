@@ -10,7 +10,11 @@
  * For   H(z) = (-g + z^-1) / (1 - g*z^-1)
  * the phase shift is -90 degrees at the frequency given by
  *
- *     g = (1 - sin(w)) / cos(w),      w = 2*pi*f/fs
+ *     g = (1 - tan(w/2)) / (1 + tan(w/2)),      w = 2*pi*f/fs
+ *
+ * This equals (1 - sin(w)) / cos(w), but use the tan form: the other one is
+ * 0/0 at fs/4, and a guard against dividing by its negative cosine sent every
+ * pole above about 11 kHz down to a few Hz.
  *
  * Earlier revisions used g = tan(pi*f/fs), which is the bilinear mapping for
  * a first-order LOWPASS. That gives about 9 degrees at f instead of 90, so a
@@ -48,6 +52,7 @@
 #include "moonivibe.h"
 
 #include <math.h>
+#include <stdint.h>
 #include <string.h>
 
 #ifndef M_PI
@@ -63,8 +68,8 @@
  * plausible part substitutions around the schematic's stock value. */
 const double MV_CAP_FARADS[MV_CAP_COUNT] = {
     220.0e-9,   /* Stock  -- the schematic's largest phase cap */
-    100.0e-9,   /* Dark   -- larger caps, notches lower        */
-    47.0e-9,    /* Mid    -- smaller caps, notches higher      */
+    100.0e-9,   /* Dark   -- smaller caps, notches higher      */
+    47.0e-9,    /* Mid    -- smaller still                     */
     22.0e-9     /* Bright -- smallest set, notches well up     */
 };
 
@@ -124,24 +129,20 @@ static const double STOCK_POLES[MV_STAGES_MAX] = {
 /* ---------------------------------------------------------------------------
  * The all-pass coefficient. THIS IS THE FUNCTION THAT MATTERS.
  *
- * g = (1 - sin(w)) / cos(w)  gives -90 degrees of phase shift at frequency f.
- * Verified numerically across the band: 100 Hz, 1 kHz, 8 kHz all land on
- * exactly -90.0 degrees.
+ * -90 degrees of phase shift at f_pole, for every f_pole below Nyquist. A pole
+ * pushed above Nyquist (a small capacitor with a bright lamp) is held just
+ * under it, where the stage barely turns the audible band at all.
  * ------------------------------------------------------------------------ */
 
 static double pole_to_g(double f_pole, double fs)
 {
     double w = 2.0 * M_PI * f_pole / fs;
-    double c;
 
-    /* Keep well inside the unit circle and away from Nyquist. */
-    if (w > 2.9) w = 2.9;
+    if (w > 0.98 * M_PI) w = 0.98 * M_PI;
     if (w < 1.0e-6) w = 1.0e-6;
 
-    c = cos(w);
-    if (c < 0.05) c = 0.05;          /* guard the division */
-
-    return (1.0 - sin(w)) / c;
+    double t = tan(0.5 * w);
+    return (1.0 - t) / (1.0 + t);
 }
 
 /* Pole frequency for one stage, given the lamp position 0..1. */
@@ -182,20 +183,14 @@ static unsigned mv_hash(unsigned x)
 static void rebuild_mismatch(moonivibe_t *uv)
 {
     const double spread = MV_LAMPS[uv->lamp_sel].spread * uv->mismatch;
-    const int n = uv->stages < 2 ? 2 : uv->stages;
 
     uv->rise_mul[0] = 1.0;
     uv->fall_mul[0] = 1.0;
     uv->pole_mul[0] = 1.0;
 
+    /* All six cells, whatever Stages says: the last two keep running so the
+     * switch can cross-fade to them. */
     for (int s = 1; s < MV_STAGES_MAX; s++) {
-        if (s >= n) {
-            uv->rise_mul[s] = 1.0;
-            uv->fall_mul[s] = 1.0;
-            uv->pole_mul[s] = 1.0;
-            continue;
-        }
-
         unsigned h1 = mv_hash(uv->seed + (unsigned)s * 2654435761u);
         unsigned h2 = mv_hash(uv->seed + (unsigned)s * 40503u + 12345u);
         unsigned h3 = mv_hash(uv->seed + (unsigned)s * 2246822519u + 777u);
@@ -278,8 +273,7 @@ int moonivibe_init(moonivibe_t *uv, double sample_rate)
     for (int ch = 0; ch < MV_CHANNELS; ch++) {
         for (int s = 0; s < MV_STAGES_MAX; s++) {
             double pole = stage_pole(s, 0.5) * uv->pole_mul[s];
-            uv->g[ch][s]      = pole_to_g(pole, uv->sample_rate);
-            uv->g_rest[ch][s] = uv->g[ch][s];
+            uv->g[ch][s] = pole_to_g(pole, uv->sample_rate);
         }
     }
 
@@ -327,9 +321,19 @@ void moonivibe_set_diode(moonivibe_t *uv, int sel)
  * Parameters
  * ------------------------------------------------------------------------ */
 
+/* The build uses -Ofast, which lets the compiler assume isfinite() is always
+ * true, so look at the bits. One NaN in the all-pass states never leaves. */
+static int mv_is_number(double v)
+{
+    uint64_t bits;
+    memcpy(&bits, &v, sizeof(bits));
+    return ((bits >> 52) & 0x7ffu) != 0x7ffu;
+}
+
 int moonivibe_set_param(moonivibe_t *uv, const char *key, double value)
 {
-    if (!uv || !key) return -1;
+    if (!uv || !key || !mv_is_number(value)) return -1;
+    if (value < -1.0e6 || value > 1.0e6) return -1;   /* before any int cast */
 
     if (!strcmp(key, "speed"))          uv->speed = value < 0.02 ? 0.02 : (value > 12.0 ? 12.0 : value);
     else if (!strcmp(key, "intensity")) uv->intensity = value < 0.0 ? 0.0 : (value > 1.0 ? 1.0 : value);
@@ -353,8 +357,6 @@ int moonivibe_set_param(moonivibe_t *uv, const char *key, double value)
     else if (!strcmp(key, "drive"))     moonivibe_set_drive(uv, (int)(value + 0.5));
     else if (!strcmp(key, "diode"))     moonivibe_set_diode(uv, (int)(value + 0.5));
     else return -1;
-
-    if (!strcmp(key, "stages")) rebuild_mismatch(uv);
 
     uv->dirty = 1;
     return 0;
@@ -415,49 +417,73 @@ static double diode_shape(double x, const mv_diode_t *d)
     return lim * tanh(k * x / lim) / k;
 }
 
+/* How far a cell moves toward its target over `frames` samples. The table
+ * rates apply once per MV_LAG_REF_FRAMES samples: Stock takes about 12 ms to
+ * brighten and 25 ms to darken, which is what makes the sweep hang like a
+ * lamp. */
+static double lag_coeff(double rate, int frames)
+{
+    if (rate > 0.999) rate = 0.999;
+    return 1.0 - exp(log(1.0 - rate) * ((double)frames / MV_LAG_REF_FRAMES));
+}
+
+static double wrap_phase(double p)
+{
+    while (p >= 2.0 * M_PI) p -= 2.0 * M_PI;
+    return p;
+}
+
+/* A decaying tail otherwise ends up in denormal numbers and stays there, at
+ * several times the CPU cost, for as long as the input is silent. */
+static void flush_tiny_states(moonivibe_t *uv)
+{
+    for (int ch = 0; ch < MV_CHANNELS; ch++) {
+        for (int s = 0; s < MV_STAGES_MAX; s++) {
+            mv_ap_stage_t *st = &uv->ap[ch][s];
+            if (fabs(st->x1) < 1.0e-20) st->x1 = 0.0;
+            if (fabs(st->y1) < 1.0e-20) st->y1 = 0.0;
+        }
+    }
+}
+
 void moonivibe_render(moonivibe_t *uv, short *lr, int frames)
 {
     if (!uv || !lr || frames <= 0) return;
 
     const double fs = uv->sample_rate;
     const mv_lamp_t *lamp = &MV_LAMPS[uv->lamp_sel];
-    const mv_diode_t *diode = &MV_DIODES[uv->diode_sel];
-    const int nstages = uv->stages;
 
     /* The capacitor selector shifts the whole pole set. Larger caps = lower
      * poles, so scale by the ratio against the stock value. */
     const double capScale = MV_CAP_FARADS[0] / MV_CAP_FARADS[uv->cap_sel];
 
-    /* Drive: the resistor sets how hard the network is pushed. Normalised
-     * against the stock value so Stock == 1.0. */
-    const double drive = MV_DRIVE_OHMS[1] / MV_DRIVE_OHMS[uv->drive_sel];
+    /* Output stage. Drive is the input resistor against the stock value, and
+     * feeds both paths. Mix runs from dry only (0) to equal parts (1), where
+     * the comb is deepest. Vibrato is the phase-shifted path alone, so it
+     * ignores Mix. All of it is ramped across the block, so turning a knob or
+     * flipping a switch cannot click. */
+    const double drive_to = MV_DRIVE_OHMS[1] / MV_DRIVE_OHMS[uv->drive_sel];
+    const double wet_to   = (uv->mode == MV_MODE_VIBRATO) ? 1.0 : 0.5 * uv->mix;
+    const double gain_to  = uv->output * 0.9;          /* headroom below the clip */
+    const double six_to   = (uv->stages == 6) ? 1.0 : 0.0;
 
-    /* Mix. The output is wet*x + dry*in, and at a null (x = -in) that is
-     * (dry-wet)*in -- so the comb is DEEPEST when wet and dry are equal.
-     * The knob therefore runs 0 (dry only) to 1 (equal parts).
-     *
-     * Vibrato ignores Mix entirely: it is the phase-shifted path alone, which
-     * is the hardware's vibrato position and produces no comb at all. */
-    /* Mix spans dry-only (0) to EQUAL PARTS (1). Equal parts is where the
-     * comb is deepest, so that belongs at the knob's maximum -- a straight
-     * 0..1 wet amount would put the deepest point at 0.5 and leave the top
-     * half removing dry and shallowing the comb again. */
-    /* TRUE dry/wet. Fully left = the input passes through unchanged, which
-     * means dry = 1 and wet = 0 with unity sum -- so the output level does
-     * not move as the knob travels. The deepest comb therefore sits at the
-     * middle of the knob, where equal parts puts it.  */
-    /* TRUE dry/wet, applied in BOTH modes.
-     *
-     * Fully left = the input passes through untouched (dry 1, wet 0), so the
-     * knob works the same in Chorus and Vibrato. The Mode switch changes the
-     * CHARACTER of the sweep, not the blend. */
-    /* Mix spans dry-only (0) up to EQUAL PARTS (1).
-     *
-     * The comb is deepest when wet and dry are equal, so that belongs at the
-     * knob's MAXIMUM -- a straight 0..1 crossfade put it at the centre, which
-     * made the effect peak halfway and shallow again past it. */
-    const double wet = (uv->mode == MV_MODE_VIBRATO) ? 1.0 : (0.5 * uv->mix);
-    const double dry = (uv->mode == MV_MODE_VIBRATO) ? 0.0 : (1.0 - wet);
+    if (!uv->primed) {
+        uv->diode_now = uv->diode_sel;
+        uv->drive_now = drive_to;
+        uv->wet_now   = wet_to;
+        uv->gain_now  = gain_to;
+        uv->six_now   = six_to;
+        uv->primed    = 1;
+    }
+    const double drive_step = (drive_to - uv->drive_now) / frames;
+    const double wet_step   = (wet_to   - uv->wet_now)   / frames;
+    const double gain_step  = (gain_to  - uv->gain_now)  / frames;
+    const double six_step   = (six_to   - uv->six_now)   / frames;
+
+    /* A diode swap cross-fades from the old part to the new one. */
+    const mv_diode_t *diode      = &MV_DIODES[uv->diode_sel];
+    const mv_diode_t *diode_from = &MV_DIODES[uv->diode_now];
+    const int diode_swap = diode != diode_from;
 
     const double lfo_inc  = 2.0 * M_PI * uv->speed / fs;
     /* The second lamp rate. Deliberately not a multiple of the first, so the
@@ -465,110 +491,107 @@ void moonivibe_render(moonivibe_t *uv, short *lr, int frames)
      * character a single LFO cannot produce. */
     const double lamp_inc = 2.0 * M_PI * uv->lamp_lfo / fs;
 
-    for (int i = 0; i < frames; i++) {
-        /* Update every stage's coefficient for this sample. */
+    int done = 0;
+    while (done < frames) {
+        /* The LFO and lamp move slowly, so they are worked out every few
+         * samples and the coefficients are interpolated in between. */
+        const int n = (frames - done < MV_CONTROL_FRAMES) ? frames - done
+                                                          : MV_CONTROL_FRAMES;
+        double step[MV_CHANNELS][MV_STAGES_MAX];
+
+        /* Channel 1 sits at a fixed offset, so the two sides keep their
+         * relationship. */
+        uv->lfo_phase[0] = wrap_phase(uv->lfo_phase[0] + lfo_inc * n);
+        uv->lfo_phase[1] = wrap_phase(uv->lfo_phase[0] + uv->spread * M_PI);
+
+        /* The second lamp LFO scales the SWEEP DEPTH (0.35 .. 0.95). An added
+         * offset was swallowed by the 0..1 clamp below. */
+        double wander = 1.0;
+        if (uv->lamp_lfo > 0.0) {
+            uv->lamp_phase = wrap_phase(uv->lamp_phase + lamp_inc * n);
+            wander = 0.65 + 0.30 * sin(uv->lamp_phase);
+        }
+
         for (int ch = 0; ch < MV_CHANNELS; ch++) {
             const double lfo = lfo_value(uv->lfo_shape, uv->lfo_phase[ch]);
 
-            for (int s = 0; s < nstages; s++) {
-                /* The lamp position for this cell: 0 dark, 1 bright. Intensity
-                 * sets how far the sweep travels. */
-                double depth   = uv->intensity;
-                /* Bias sets the resting brightness; the main LFO sweeps
-                 * around it; the second, slower LFO adds a gentle wander on
-                 * top so the sweep never repeats exactly. */
-                /* The second lamp LFO MODULATES THE SWEEP DEPTH rather than
-                 * adding an offset. An offset was absorbed by the 0..1 clamp
-                 * below -- the main LFO at full depth already reaches both
-                 * rails, so anything added on top was thrown away and the
-                 * control was inaudible. Scaling the depth wanders how far the
-                 * sweep travels, which survives the clamp at any bias.
-                 *
-                 * The two rates are deliberately not multiples, so they beat
-                 * against each other instead of locking: that slow drift is
-                 * the character a single LFO cannot produce. */
-                /* The wander scales the SWEEP DEPTH, centred below 1.0 so it
-                 * always has headroom in both directions. A +/- swing around
-                 * 1.0 was only audible on its shrinking half: once the main
-                 * LFO drives lampPos to both rails, adding more depth changes
-                 * nothing, so half the cycle was silent.
-                 *
-                 * Range 0.35 .. 0.95 -- always leave room to travel. */
-                double wander = (uv->lamp_lfo > 0.0)
-                              ? (0.65 + 0.30 * sin(uv->lamp_phase)) : 1.0;
-                double lampPos = uv->lamp_bias + 0.5 * lfo * depth * wander;
-                if (lampPos < 0.0) lampPos = 0.0;
-                if (lampPos > 1.0) lampPos = 1.0;
+            /* Lamp brightness, 0 dark .. 1 bright: the bias sets where it
+             * rests, intensity how far it travels around that. */
+            double lampPos = uv->lamp_bias + 0.5 * lfo * uv->intensity * wander;
+            if (lampPos < 0.0) lampPos = 0.0;
+            if (lampPos > 1.0) lampPos = 1.0;
 
+            /* The lamp's curve bends the response rather than shrinking it:
+             * full travel at the extremes, less around the middle. */
+            const double bend = 1.0 - 0.25 * lamp->shape * (1.0 - fabs(lfo));
+
+            for (int s = 0; s < MV_STAGES_MAX; s++) {
                 /* Each stage's pole: its own resting frequency (with its own
                  * photocell offset) swept by the lamp. */
-                double pole   = stage_pole(s, lampPos) * uv->pole_mul[s] * capScale;
-                double target = pole_to_g(pole, fs);
+                const double scale  = uv->pole_mul[s] * capScale;
+                const double rest   = pole_to_g(stage_pole(s, uv->lamp_bias) * scale, fs);
+                double target       = pole_to_g(stage_pole(s, lampPos) * scale, fs);
+                target = rest + (target - rest) * bend;
 
-                /* The lamp's curve bends the response rather than shrinking
-                 * it: applied to the deviation so unity is kept at the
-                 * extremes, which is what a thermal lamp does. */
-                double g0 = uv->g[ch][s];
-                double rest = uv->g_rest[ch][s];
-                target = rest + (target - rest) *
-                         (1.0 - 0.25 * lamp->shape * (1.0 - fabs(lfo)));
-
-                /* Each cell chases the target with its OWN rise/fall rates, so
-                 * the stages drift apart as the lamp pulses. */
-                double rate = (target > g0 ? lamp->rise * uv->rise_mul[s]
-                                           : lamp->fall * uv->fall_mul[s]);
-                if (rate > 1.0) rate = 1.0;
-
-                uv->g[ch][s] = g0 + (target - g0) * rate;
+                /* Each cell chases the target with its OWN rates, so the
+                 * stages drift apart as the lamp pulses. g falls as the pole
+                 * rises, so a brightening lamp is the fast direction. */
+                const double g0 = uv->g[ch][s];
+                const double rate = (target < g0) ? lamp->rise * uv->rise_mul[s]
+                                                  : lamp->fall * uv->fall_mul[s];
+                step[ch][s] = (target - g0) * lag_coeff(rate, n) / n;
             }
         }
 
-        /* Run this frame's two channels through their cascades. */
-        for (int ch = 0; ch < MV_CHANNELS; ch++) {
-            const double in = (double)lr[i * 2 + ch] / 32768.0;
+        for (int i = 0; i < n; i++, done++) {
+            uv->drive_now += drive_step;
+            uv->wet_now   += wet_step;
+            uv->gain_now  += gain_step;
+            uv->six_now   += six_step;
 
-            const double driven = in * drive;   /* drive feeds BOTH paths */
-            double x = driven;
-            for (int s = 0; s < nstages; s++) {
-                double g = uv->g[ch][s];
-                if (g > 0.999) g = 0.999;
-                if (g < -0.999) g = -0.999;
+            for (int ch = 0; ch < MV_CHANNELS; ch++) {
+                const double driven = (double)lr[done * 2 + ch] / 32768.0 * uv->drive_now;
+                double x = driven;
+                double after_four = 0.0;
 
-                mv_ap_stage_t *st = &uv->ap[ch][s];
-                double y = -g * x + st->x1 + g * st->y1;
-                st->x1 = x;
-                st->y1 = y;
-                x = y;
+                for (int s = 0; s < MV_STAGES_MAX; s++) {
+                    if (s == 4) after_four = x;
+                    const double g = (uv->g[ch][s] += step[ch][s]);
+                    mv_ap_stage_t *st = &uv->ap[ch][s];
+                    const double y = -g * x + st->x1 + g * st->y1;
+                    st->x1 = x;
+                    st->y1 = y;
+                    x = y;
+                }
+
+                /* THE MIX IS LAST. The wet path is finished and coloured
+                 * first, then summed with dry -- the pedal's output mixer is
+                 * the final node, with nothing after it. */
+                x = after_four + (x - after_four) * uv->six_now;
+                if (diode_swap) {
+                    const double t = (double)(done + 1) / frames;
+                    x = diode_shape(x, diode_from) * (1.0 - t)
+                      + diode_shape(x, diode) * t;
+                } else {
+                    x = diode_shape(x, diode);
+                }
+
+                double out = x * uv->wet_now + driven * (1.0 - uv->wet_now);
+                out *= uv->gain_now;
+
+                if (out > 1.0) out = 1.0;
+                if (out < -1.0) out = -1.0;
+
+                lr[done * 2 + ch] = (short)(out * 32767.0);
             }
-
-            /* THE MIX IS LAST. The wet path is finished and coloured first,
-             * then summed with dry -- the pedal's output mixer is the final
-             * node, with nothing after it. */
-            x = diode_shape(x, diode);
-
-            x *= wet;                        /* scale AFTER the diode, so it conducts */
-            double out = x + dry * driven;
-            out *= uv->output * 0.9;      /* headroom below the clip */
-
-            if (out > 1.0) out = 1.0;
-            if (out < -1.0) out = -1.0;
-
-            lr[i * 2 + ch] = (short)(out * 32767.0);
-        }
-
-        /* Advance the LFO, holding channel 1 at a fixed offset so the two
-         * sides keep their relationship. */
-        uv->lfo_phase[0] += lfo_inc;
-        if (uv->lfo_phase[0] > 2.0 * M_PI) uv->lfo_phase[0] -= 2.0 * M_PI;
-
-        uv->lfo_phase[1] = uv->lfo_phase[0] + uv->spread * M_PI;
-        if (uv->lfo_phase[1] > 2.0 * M_PI) uv->lfo_phase[1] -= 2.0 * M_PI;
-
-        if (uv->lamp_lfo > 0.0) {
-            uv->lamp_phase += lamp_inc;
-            if (uv->lamp_phase > 2.0 * M_PI) uv->lamp_phase -= 2.0 * M_PI;
         }
     }
 
+    uv->drive_now = drive_to;
+    uv->wet_now   = wet_to;
+    uv->gain_now  = gain_to;
+    uv->six_now   = six_to;
+    uv->diode_now = uv->diode_sel;
+    flush_tiny_states(uv);
     uv->dirty = 0;
 }

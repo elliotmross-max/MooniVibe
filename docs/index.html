@@ -47,7 +47,7 @@
   <div>
     <h2>What it is</h2>
     <p>Four all-pass stages whose corner frequencies are swept by a lamp-driven LFO. The sweep moves a comb of notches through the signal.</p>
-    <p>The two channels are swept by deliberately mismatched photocells, so they never sit on top of each other. Six stages is available for a deeper, more vocal sweep.</p>
+    <p>The photocells are deliberately mismatched, so the stages never move quite together, and Stereo Spread offsets the two channels. Six stages is available for a deeper, more vocal sweep.</p>
     <p>It can be subtle at low Intensity and Mix. That is the circuit, not a fault — the notches only deepen as the swept signal combines with the dry one.</p>
   </div>
   <div>
@@ -56,24 +56,25 @@
       <tr><th>Knob</th><th>What it does</th></tr>
       <tr><td class="k">Speed</td><td>sweep rate, 0.02 to 12 Hz</td></tr>
       <tr><td class="k">Intensity</td><td>sweep depth</td></tr>
-      <tr><td class="k">Mix</td><td>dry and wet balance</td></tr>
+      <tr><td class="k">Mix</td><td>dry and wet balance, in Chorus</td></tr>
       <tr><td class="k">Output</td><td>level</td></tr>
       <tr><td class="k">Lamp LFO</td><td>second LFO rate</td></tr>
       <tr><td class="k">Lamp Bias</td><td>where the sweep rests</td></tr>
       <tr><td class="k">Capacitor</td><td>corner frequency</td></tr>
-      <tr><td class="k">Lamp</td><td>channel tracking</td></tr>
+      <tr><td class="k">Lamp</td><td>how evenly the cells match</td></tr>
     </table>
     <p>Mode, Drive Res, Diodes, Stages, LFO Shape, Stereo Spread and Cell Mismatch sit behind the parameter menu.</p>
+    <p>Schwung Manager also has a web panel for it, under Remote UI: all fifteen controls, with the notches and sweep drawn live.</p>
   </div>
 </div>
 
 <h2>Substitution chart</h2>
 <table>
   <tr><th>Capacitor</th><th>Character</th><th>Lamp</th><th>Character</th></tr>
-  <tr><td class="k">Stock 220n</td><td>the reference sweep</td><td class="k">Matched</td><td>the two sides together</td></tr>
-  <tr><td class="k">Dark 100n</td><td>lower corner, thicker</td><td class="k">Stock</td><td>as shipped</td></tr>
-  <tr><td class="k">Mid 47n</td><td>centred</td><td class="k">Wide</td><td>a widening gap</td></tr>
-  <tr><td class="k">Bright 22n</td><td>highest, glassy</td><td class="k">Drift</td><td>the two wander apart</td></tr>
+  <tr><td class="k">Stock 220n</td><td>the reference sweep</td><td class="k">Matched</td><td>all cells alike</td></tr>
+  <tr><td class="k">Dark 100n</td><td>about 2× higher</td><td class="k">Stock</td><td>as shipped</td></tr>
+  <tr><td class="k">Mid 47n</td><td>about 5× higher</td><td class="k">Wide</td><td>well apart, more wonk</td></tr>
+  <tr><td class="k">Bright 22n</td><td>10× higher, glassy</td><td class="k">Drift</td><td>widest, slowest lamp</td></tr>
 </table>
 <table>
   <tr><th>Drive Res</th><th>Character</th><th>Diodes</th><th>Character</th></tr>

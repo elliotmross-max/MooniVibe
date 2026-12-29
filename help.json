@@ -28,10 +28,12 @@
         "",
         "Intensity and Mix",
         "control how deep and",
-        "how loud the effect is.",
+        "how strong it is.",
         "",
         "Mode switches between",
-        "Vibrato and Chorus."
+        "Vibrato and Chorus.",
+        "Vibrato is all wet,",
+        "so Mix does nothing."
       ]
     },
     {
@@ -68,7 +70,7 @@
             "Hot 22k, Slam 10k.",
             "",
             "Lower values push the",
-            "lamp harder."
+            "signal harder."
           ]
         },
         {

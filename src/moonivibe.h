@@ -55,7 +55,7 @@
 #define MV_CHANNELS     2
 
 #define MV_CONTROL_FRAMES  16     /* how often the lamp and LFO move         */
-#define MV_LAG_REF_FRAMES  1.0    /* the lamp table's rates are per sample    */
+#define MV_LAG_REF_FRAMES  128.0  /* the lamp table's rates are per this long */
 
 /* ---------------------------------------------------------------------------
  * Component tables. Each index is a physical part.

@@ -184,6 +184,36 @@ static void test_stage_frequencies(void)
     }
 }
 
+/* --------------------------------------------------------------------- lamp */
+
+/* Fraction of the way the first cell has travelled one block after the lamp
+ * is moved from one end of its range to the other. */
+static double lamp_travel(const char *from, const char *to)
+{
+    void *w = fresh();
+    set(w, "lamp", "Matched");
+    set(w, "intensity", "0");
+    set(w, "lamp_lfo", "0");
+    set(w, "lamp_bias", from);
+    run_silence(w, 400);
+    double g0 = engine(w)->g[0][0];
+    set(w, "lamp_bias", to);
+    run_silence(w, 1);
+    double g1 = engine(w)->g[0][0];
+    run_silence(w, 400);
+    double g2 = engine(w)->g[0][0];
+    api->destroy_instance(w);
+    return (g1 - g0) / (g2 - g0);
+}
+
+static void test_lamp_lag(void)
+{
+    /* The table gives Matched a rise of 0.22 and a fall of 0.11 per block. */
+    double rise = lamp_travel("0", "1"), fall = lamp_travel("1", "0");
+    CHECK(fabs(rise - 0.22) < 0.02, "lamp rose %.3f of the way in a block", rise);
+    CHECK(fabs(fall - 0.11) < 0.02, "lamp fell %.3f of the way in a block", fall);
+}
+
 /* ------------------------------------------------------------------- audio */
 
 static void test_bad_write_cannot_mute(void)
@@ -309,6 +339,7 @@ int main(void)
     test_parameters();
     test_state();
     test_stage_frequencies();
+    test_lamp_lag();
     test_bad_write_cannot_mute();
     test_noise_everywhere();
     test_no_denormal_tail();

@@ -418,7 +418,9 @@ static double diode_shape(double x, const mv_diode_t *d)
 }
 
 /* How far a cell moves toward its target over `frames` samples. The table
- * rates apply once per MV_LAG_REF_FRAMES samples. */
+ * rates apply once per MV_LAG_REF_FRAMES samples: Stock takes about 12 ms to
+ * brighten and 25 ms to darken, which is what makes the sweep hang like a
+ * lamp. */
 static double lag_coeff(double rate, int frames)
 {
     if (rate > 0.999) rate = 0.999;

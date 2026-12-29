@@ -70,7 +70,7 @@ static void test_parameters(void)
     for (unsigned e = 0; e < sizeof(ENUMS) / sizeof(ENUMS[0]); e++) {
         const char *key = ENUMS[e].key;
         for (int i = 0; i < ENUMS[e].count; i++) {
-            char num[8];
+            char num[16];
             snprintf(num, sizeof(num), "%d", i);
             set(w, key, ENUMS[e].names[i]);
             CHECK(!strcmp(get(w, key), ENUMS[e].names[i]), "%s by name: %s", key, get(w, key));
@@ -252,7 +252,7 @@ static void test_noise_everywhere(void)
     unsigned r = 1;
     for (int n = 0; n < 4 * 4 * 2 * 2 * 3; n++) {
         void *w = fresh();
-        char num[8];
+        char num[16];
         snprintf(num, sizeof(num), "%d", n % 4);          set(w, "diode", num);
         snprintf(num, sizeof(num), "%d", n / 4 % 4);      set(w, "drive", num);
         snprintf(num, sizeof(num), "%d", n / 16 % 2);     set(w, "stages", num);

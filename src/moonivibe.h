@@ -54,6 +54,9 @@
 #define MV_STAGES_MAX   6
 #define MV_CHANNELS     2
 
+#define MV_CONTROL_FRAMES  16     /* how often the lamp and LFO move         */
+#define MV_LAG_REF_FRAMES  1.0    /* the lamp table's rates are per sample    */
+
 /* ---------------------------------------------------------------------------
  * Component tables. Each index is a physical part.
  * ------------------------------------------------------------------------ */
@@ -134,7 +137,6 @@ typedef struct {
     /* PER-STAGE lamp state. These are the whole point: four cells that do
      * not move together. g[] is each stage's own coefficient. */
     double g[MV_CHANNELS][MV_STAGES_MAX];        /* live coefficient */
-    double g_rest[MV_CHANNELS][MV_STAGES_MAX];   /* resting coefficient */
     double pole_mul[MV_STAGES_MAX];  /* fixed per-stage RESTING POLE
                                       * multiplier -- the photocells are not
                                       * matched, so each stage's pole sits at
@@ -160,6 +162,11 @@ typedef struct {
     double mismatch;      /* 0 .. 1, scales the lamp table's spread */
     double mix;           /* 0 .. 1, wet amount within the mode's range */
     double output;        /* 0 .. 1, output level */
+
+    /* The output stage as it is being heard, ramped toward the settings. */
+    double drive_now, wet_now, gain_now, six_now;
+    int    diode_now;
+    int    primed;        /* 0 until the first block has been rendered */
 
     unsigned seed;        /* fixes the per-cell jitter */
     double sample_rate;

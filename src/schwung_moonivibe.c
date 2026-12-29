@@ -13,8 +13,7 @@
  *
  * NO WORKER THREAD. The engine is built synchronously in create_instance, so
  * there is no ready flag and no possibility of rendering before the engine
- * exists. DubStarMooniCon needed a thread; its pthread_setaffinity_np call is
- * what broke when _GNU_SOURCE sat below the includes. Nothing here needs that.
+ * exists.
  *
  * process_block handles the buffer IN PLACE -- it arrives holding the chain's
  * audio for this insert, so there is no separate input pointer.
@@ -48,35 +47,40 @@ typedef struct audio_fx_api_v2 {
 
 typedef audio_fx_api_v2_t *(*audio_fx_init_v2_fn)(const host_api_v1_t *host);
 
-/* Diagnostic: remember the last set_param we saw, verbatim, so get_param can
- * report it. Plain statics -- set_param and get_param both run on the SPI
- * callback, so there is no cross-thread access to guard. */
-static const host_api_v1_t *g_host = NULL;
-
-/* Parameter parsing. The host sends enums as their OPTION NAME and floats as
- * decimal text -- usefulity parses exactly this way, with a numeric fallback.
- * The first version of this file used atof() for everything, so a string like
- * "Chorus" or "Slam 10k" silently became 0 and every enum control was frozen
- * at its first option. */
+/* Parameter parsing. An enum arrives as its option NAME (the parameter screen)
+ * or as its INDEX (mapped knobs, LFOs, scenes and automation). Floats arrive as
+ * decimal text. Anything else is ignored, so a bad write cannot move a setting. */
 
 typedef struct { const char *name; int index; } mv_opt_t;
 
-static int mv_match(const char *val, const mv_opt_t *opts, int count, int fallback_scale)
+/* The whole string as one finite number. Checked by the bits because the build
+ * uses -Ofast, which lets isfinite() lie. */
+static int mv_number(const char *val, double *out)
+{
+    char *end;
+    double d = strtod(val, &end);
+    uint64_t bits;
+
+    if (end == val) return -1;
+    while (*end == ' ') end++;
+    if (*end) return -1;
+    memcpy(&bits, &d, sizeof(bits));
+    if (((bits >> 52) & 0x7ffu) == 0x7ffu) return -1;
+    *out = d;
+    return 0;
+}
+
+static int mv_match(const char *val, const mv_opt_t *opts, int count, double *out)
 {
     for (int i = 0; i < count; i++)
-        if (strcmp(val, opts[i].name) == 0) return opts[i].index;
-    /* Numeric fallback. Enum indices may arrive scaled 0..1, so try both. */
-    double d = atof(val);
-    if (d > 0.0 && d <= 1.0 && fallback_scale > 1) {
-        int idx = (int)(d * (double)(fallback_scale - 1) + 0.5);
-        if (idx < 0) idx = 0;
-        if (idx >= fallback_scale) idx = fallback_scale - 1;
-        return idx;
-    }
-    int idx = (int)(d + 0.5);
-    if (idx < 0) idx = 0;
-    if (idx >= fallback_scale) idx = fallback_scale - 1;
-    return idx;
+        if (strcmp(val, opts[i].name) == 0) { *out = opts[i].index; return 0; }
+
+    double d;
+    if (mv_number(val, &d) != 0) return -1;
+    if (d < 0.0) d = 0.0;
+    if (d > count - 1) d = count - 1;
+    *out = (int)(d + 0.5);
+    return 0;
 }
 
 static const mv_opt_t MV_OPT_MODE[]  = { {"Vibrato",0}, {"Chorus",1} };
@@ -90,43 +94,37 @@ static const mv_opt_t MV_OPT_SHAPE[] = { {"Sine",0}, {"Triangle",1}, {"Soft Squa
 /* Map a key + string to the double the engine expects. */
 static int mv_parse(const char *key, const char *val, double *out)
 {
-    if (!strcmp(key, "mode"))       { *out = mv_match(val, MV_OPT_MODE,  2, 2); return 0; }
-    if (!strcmp(key, "cap"))        { *out = mv_match(val, MV_OPT_CAP,   4, 4); return 0; }
-    if (!strcmp(key, "lamp"))       { *out = mv_match(val, MV_OPT_LAMP,  4, 4); return 0; }
-    if (!strcmp(key, "drive"))      { *out = mv_match(val, MV_OPT_DRIVE, 4, 4); return 0; }
-    if (!strcmp(key, "diode"))      { *out = mv_match(val, MV_OPT_DIODE, 4, 4); return 0; }
+    if (!strcmp(key, "mode"))       return mv_match(val, MV_OPT_MODE,  2, out);
+    if (!strcmp(key, "cap"))        return mv_match(val, MV_OPT_CAP,   4, out);
+    if (!strcmp(key, "lamp"))       return mv_match(val, MV_OPT_LAMP,  4, out);
+    if (!strcmp(key, "drive"))      return mv_match(val, MV_OPT_DRIVE, 4, out);
+    if (!strcmp(key, "diode"))      return mv_match(val, MV_OPT_DIODE, 4, out);
+    if (!strcmp(key, "lfo_shape"))  return mv_match(val, MV_OPT_SHAPE, 3, out);
     if (!strcmp(key, "stages")) {
         /* Three encodings arrive in practice:
          *   "4 stages" / "6 stages"  -- the option NAME
          *   "0" / "1"                -- the option INDEX
-         *   "4" / "6"                -- the stage COUNT
-         * mv_match cannot tell the last two apart, so handle this key here. */
+         *   "4" / "6"                -- the stage COUNT */
         if (strcmp(val, "4 stages") == 0) { *out = 4; return 0; }
         if (strcmp(val, "6 stages") == 0) { *out = 6; return 0; }
-        {
-            double d = atof(val);
-            if (d > 4.5)      { *out = 6; return 0; }   /* count 5-6 */
-            if (d > 1.5)      { *out = 4; return 0; }   /* count 2-4 */
-            *out = (d > 0.5) ? 6 : 4;                   /* index 1 -> 6 */
-            return 0;
-        }
+        double d;
+        if (mv_number(val, &d) != 0) return -1;
+        if (d > 4.5)      *out = 6;              /* count 5-6 */
+        else if (d > 1.5) *out = 4;              /* count 2-4 */
+        else              *out = (d > 0.5) ? 6 : 4;  /* index 1 -> 6 */
+        return 0;
     }
-    if (!strcmp(key, "lfo_shape"))  { *out = mv_match(val, MV_OPT_SHAPE, 3, 3); return 0; }
     /* Continuous parameters -- decimal text. */
     if (!strcmp(key, "speed") || !strcmp(key, "intensity") || !strcmp(key, "spread")
      || !strcmp(key, "mismatch") || !strcmp(key, "mix") || !strcmp(key, "output")
-     || !strcmp(key, "lamp_lfo") || !strcmp(key, "lamp_bias")) {
-        *out = atof(val);
-        return 0;
-    }
+     || !strcmp(key, "lamp_lfo") || !strcmp(key, "lamp_bias"))
+        return mv_number(val, out);
     return -1;
 }
 
 static int  mv_write_state(const moonivibe_t *e, char *buf, int buf_len);
 static int  mv_json_num(const char *json, const char *key, double *out);
 static void mv_restore_state(moonivibe_t *e, const char *json);
-static int  mv_match(const char *val, const mv_opt_t *opts, int count, int fallback_scale);
-static int  mv_parse(const char *key, const char *val, double *out);
 
 /* Reverse lookup: index -> option name. get_param answers enums with the
  * NAME, the way usefulity does -- returning a bare index lets the host map it
@@ -148,8 +146,6 @@ static const char *mv_opt_name(const char *key, int idx)
     return tab[idx].name;
 }
 
-static void mv_log(const char *msg);
-
 /* ---------------------------------------------------------------------------
  * Instance
  * ------------------------------------------------------------------------ */
@@ -158,9 +154,7 @@ typedef struct {
     moonivibe_t engine;
 } mv_instance_t;
 
-/* Stepped controls: set_param arrives as a string, so these come in as digits
- * ("0".."3") and get_param must answer them as integers so the display shows
- * the option name rather than a number. */
+/* The enums, which get_param answers by name (stages by index, see there). */
 static int mv_is_int_key(const char *key)
 {
     return !strcmp(key, "mode")
@@ -175,15 +169,6 @@ static int mv_is_int_key(const char *key)
 /* ---------------------------------------------------------------------------
  * API callbacks
  * ------------------------------------------------------------------------ */
-
-static void mv_log(const char *msg)
-{
-    if (g_host && g_host->log) {
-        char line[256];
-        snprintf(line, sizeof(line), "[MOONIVIBE] %s", msg);
-        g_host->log(line);
-    }
-}
 
 static void *v2_create_instance(const char *module_dir, const char *config_json)
 {
@@ -269,12 +254,13 @@ static int v2_get_param(void *instance, const char *key, char *buf, int buf_len)
     double got = 0.0;
     if (moonivibe_get_param(&inst->engine, key, &got) != 0) return -1;
 
-    if (mv_is_int_key(key)) {
-        /* Most enums store an INDEX, but stages stores a stage COUNT (4/6),
-         * so it has to be mapped back before the name lookup -- otherwise
-         * both settings clamp to the last entry and the display freezes. */
+    if (!strcmp(key, "stages")) {
+        /* The option INDEX, not its name: the host reads "4 stages" back as
+         * the number 4 when it works out where a knob or LFO starts from. */
+        n = snprintf(buf, (size_t)buf_len, "%d", got > 4.5 ? 1 : 0);
+    }
+    else if (mv_is_int_key(key)) {
         int idx = (int)(got < 0 ? got - 0.5 : got + 0.5);
-        if (!strcmp(key, "stages")) idx = (idx > 4) ? 1 : 0;
         n = snprintf(buf, (size_t)buf_len, "%s", mv_opt_name(key, idx));
     }
     else
@@ -292,7 +278,7 @@ static int v2_get_param(void *instance, const char *key, char *buf, int buf_len)
 
 static int mv_write_state(const moonivibe_t *e, char *buf, int buf_len)
 {
-    return snprintf(buf, (size_t)buf_len,
+    int n = snprintf(buf, (size_t)buf_len,
         "{\"speed\":%.4f,\"intensity\":%.4f,\"mode\":%d,\"cap\":%d,"
         "\"lamp\":%d,\"drive\":%d,\"diode\":%d,\"stages\":%d,"
         "\"lfo_shape\":%d,\"spread\":%.4f,\"mismatch\":%.4f,"
@@ -302,6 +288,7 @@ static int mv_write_state(const moonivibe_t *e, char *buf, int buf_len)
         e->lamp_sel, e->drive_sel, e->diode_sel, e->stages,
         e->lfo_shape, e->spread, e->mismatch,
         e->mix, e->output, e->lamp_lfo, e->lamp_bias);
+    return (n < 0 || n >= buf_len) ? -1 : n;
 }
 
 /* Pull one numeric field out of a flat {"key":value,...} object. NAM does the
@@ -342,7 +329,7 @@ static audio_fx_api_v2_t g_fx_api_v2;
 
 audio_fx_api_v2_t *move_audio_fx_init_v2(const host_api_v1_t *host)
 {
-    g_host = host;
+    (void)host;
 
     memset(&g_fx_api_v2, 0, sizeof(g_fx_api_v2));
     g_fx_api_v2.api_version      = AUDIO_FX_API_VERSION_2;

@@ -285,7 +285,7 @@ static int mv_write_state(const moonivibe_t *e, char *buf, int buf_len)
         "\"mix\":%.4f,\"output\":%.4f,"
         "\"lamp_lfo\":%.4f,\"lamp_bias\":%.4f}",
         e->speed, e->intensity, e->mode, e->cap_sel,
-        e->lamp_sel, e->drive_sel, e->diode_sel, e->stages,
+        e->lamp_sel, e->drive_sel, e->diode_sel, e->stages > 4 ? 1 : 0,
         e->lfo_shape, e->spread, e->mismatch,
         e->mix, e->output, e->lamp_lfo, e->lamp_bias);
     return (n < 0 || n >= buf_len) ? -1 : n;
@@ -316,8 +316,11 @@ static void mv_restore_state(moonivibe_t *e, const char *json)
     };
     for (unsigned i = 0; i < sizeof(KEYS) / sizeof(KEYS[0]); i++) {
         double v;
-        if (mv_json_num(json, KEYS[i], &v) == 0)
-            (void)moonivibe_set_param(e, KEYS[i], v);
+        if (mv_json_num(json, KEYS[i], &v) != 0) continue;
+        /* Saved as the option index; older saves hold the stage count. */
+        if (!strcmp(KEYS[i], "stages"))
+            v = v > 4.5 ? 6 : v > 1.5 ? 4 : v > 0.5 ? 6 : 4;
+        (void)moonivibe_set_param(e, KEYS[i], v);
     }
 }
 

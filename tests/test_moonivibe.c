@@ -139,6 +139,19 @@ static void test_state(void)
     set(b, "state", sa);
     api->get_param(b, "state", sb, sizeof(sb));
     CHECK(!strcmp(sa, sb), "state round trip:\n  %s\n  %s", sa, sb);
+
+    /* The web page reads switches out of the state, so they are option
+     * indices there too. Saves made before that hold the stage count. */
+    CHECK(strstr(sa, "\"stages\":1,") != NULL, "state stages: %s", sa);
+    const struct { const char *in, *out; } old[] = {
+        { "{\"stages\":6}", "1" }, { "{\"stages\":4}", "0" },
+        { "{\"stages\":1}", "1" }, { "{\"stages\":0}", "0" },
+    };
+    for (unsigned i = 0; i < sizeof(old) / sizeof(old[0]); i++) {
+        set(b, "state", old[i].in);
+        CHECK(!strcmp(get(b, "stages"), old[i].out),
+              "%s restored as %s", old[i].in, get(b, "stages"));
+    }
     api->destroy_instance(a);
     api->destroy_instance(b);
 }

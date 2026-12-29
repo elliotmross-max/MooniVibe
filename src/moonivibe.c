@@ -68,8 +68,8 @@
  * plausible part substitutions around the schematic's stock value. */
 const double MV_CAP_FARADS[MV_CAP_COUNT] = {
     220.0e-9,   /* Stock  -- the schematic's largest phase cap */
-    100.0e-9,   /* Dark   -- larger caps, notches lower        */
-    47.0e-9,    /* Mid    -- smaller caps, notches higher      */
+    100.0e-9,   /* Dark   -- smaller caps, notches higher      */
+    47.0e-9,    /* Mid    -- smaller still                     */
     22.0e-9     /* Bright -- smallest set, notches well up     */
 };
 

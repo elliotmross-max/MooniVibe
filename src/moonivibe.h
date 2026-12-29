@@ -63,8 +63,8 @@
 
 /* All-pass capacitors. f_pole = 1 / (2*pi*R*C), so halving C doubles f_pole. */
 #define MV_CAP_COUNT 4
-extern const double MV_CAP_FARADS[MV_CAP_COUNT];   /* 47n, 22n, 10n, 4.7n */
-extern const char  *MV_CAP_LABELS[MV_CAP_COUNT];   /* "Dark 47nF", ... */
+extern const double MV_CAP_FARADS[MV_CAP_COUNT];   /* 220n, 100n, 47n, 22n */
+extern const char  *MV_CAP_LABELS[MV_CAP_COUNT];   /* "Stock 220n", ... */
 
 /* Lamp / photocell MATCHING GRADE.
  *
